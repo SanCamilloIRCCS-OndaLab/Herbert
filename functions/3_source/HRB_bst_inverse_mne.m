@@ -24,16 +24,16 @@ function EEG = HRB_bst_inverse_mne(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.MNEMeasure string {mustBeMember(opt.MNEMeasure, ["current","dspm","sloreta"])} = "dspm"
-    opt.MNEDepthWeighting logical = true
-    opt.MNEDepthOrder double {mustBeInRange(opt.MNEDepthOrder, 0, 1)} = 0.5
-    opt.MNEDepthMax double = 10
-    opt.MNENoiseCovReg string {mustBeMember(opt.MNENoiseCovReg, ["regularize","median","diagonal","none","auto"])} = "auto"
-    opt.MNESnr double = 3
-    opt.DipolOrientation string {mustBeMember(opt.DipolOrientation, ["constrained","loose","unconstrained"])} = "constrained"
-    opt.ProcessOption string {mustBeMember(opt.ProcessOption, ["kernel_shared","kernel_perfile","full"])} = "kernel_shared"
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.MNEMeasure string {mustBeMember(opt.MNEMeasure, ["current","dspm","sloreta"])} 
+    opt.MNEDepthWeighting logical 
+    opt.MNEDepthOrder double {mustBeInRange(opt.MNEDepthOrder, 0, 1)} 
+    opt.MNEDepthMax double 
+    opt.MNENoiseCovReg string {mustBeMember(opt.MNENoiseCovReg, ["regularize","median","diagonal","none","auto"])} 
+    opt.MNESnr double 
+    opt.DipolOrientation string {mustBeMember(opt.DipolOrientation, ["constrained","loose","unconstrained"])} 
+    opt.ProcessOption string {mustBeMember(opt.ProcessOption, ["kernel_shared","kernel_perfile","full"])} 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
