@@ -19,16 +19,16 @@ function EEG = HRB_bst_headmodel_duneuro(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.DUNeuroFemType string {mustBeMember(opt.DUNeuroFemType, ["fitted","hexahedral"])} = "fitted"
-    opt.DUNeuroSolverType string {mustBeMember(opt.DUNeuroSolverType, ["cg","dg"])} = "cg"
-    opt.DUNeuroSrcModel string {mustBeMember(opt.DUNeuroSrcModel, ["venant","subtraction","partial_integration"])} = "venant"
-    opt.DUNeuroIsotropic logical = true
-    opt.SourceSpace string {mustBeMember(opt.SourceSpace, ["cortex","volume"])} = "cortex"
-    opt.ChanLocs string = ""
-    opt.ChanLocsTemplate string = ""
-    opt.SelectTemplate logical = false
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.DUNeuroFemType string {mustBeMember(opt.DUNeuroFemType, ["fitted","hexahedral"])} 
+    opt.DUNeuroSolverType string {mustBeMember(opt.DUNeuroSolverType, ["cg","dg"])} 
+    opt.DUNeuroSrcModel string {mustBeMember(opt.DUNeuroSrcModel, ["venant","subtraction","partial_integration"])} 
+    opt.DUNeuroIsotropic logical 
+    opt.SourceSpace string {mustBeMember(opt.SourceSpace, ["cortex","volume"])} 
+    opt.ChanLocs string 
+    opt.ChanLocsTemplate string 
+    opt.SelectTemplate logical 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
