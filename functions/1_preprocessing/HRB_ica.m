@@ -14,7 +14,7 @@ function [EEG] = HRB_ica(EEG, opt)
     arguments(Input)
         EEG struct
         % Optional parameter for HRB_runica
-        opt.Extended double = 1
+        opt.Extended double
         opt.Seed double 
         % Optional parameter for HRB_iclabel
         opt.Version string {mustBeMember(opt.Version, ["default", "lite", "beta"])} 
@@ -55,10 +55,8 @@ function [EEG] = HRB_ica(EEG, opt)
 
     %% Consistency check for output folder
     if config.OutputFolder == ""
-        % Generate Timestamp
-        timestamp = string(datetime("now", "Format", "yyyyMMdd_HHmmss"));
-        
-        config.OutputFolder = fullfile("output", timestamp);
+       gcfg = HRB_loadConfig("general", "save");
+       config.OutputFolder = gcfg.OutputFolder;
     end
     
     % Create output folder
