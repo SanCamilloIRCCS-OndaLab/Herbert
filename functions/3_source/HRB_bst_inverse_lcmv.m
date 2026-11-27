@@ -17,13 +17,13 @@ function EEG = HRB_bst_inverse_lcmv(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.LCMVDataCovReg string {mustBeMember(opt.LCMVDataCovReg, ["regularize","median","diagonal","none","auto"])} = "auto"
-    opt.DataCovBaseline double = []
-    opt.DataCovSensorTypes string = "EEG"
-    opt.DipolOrientation string {mustBeMember(opt.DipolOrientation, ["constrained","unconstrained"])} = "constrained"
-    opt.ProcessOption string {mustBeMember(opt.ProcessOption, ["kernel_shared","kernel_perfile","full"])} = "kernel_shared"
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.LCMVDataCovReg string {mustBeMember(opt.LCMVDataCovReg, ["regularize","median","diagonal","none","auto"])} 
+    opt.DataCovBaseline double 
+    opt.DataCovSensorTypes string 
+    opt.DipolOrientation string {mustBeMember(opt.DipolOrientation, ["constrained","unconstrained"])} 
+    opt.ProcessOption string {mustBeMember(opt.ProcessOption, ["kernel_shared","kernel_perfile","full"])} 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
