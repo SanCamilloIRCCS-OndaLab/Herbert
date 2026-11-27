@@ -40,16 +40,16 @@ function [EEG] = HRB_bst_import(InputData, opt)
     arguments(Input)
         InputData  % struct (RAM) or string/char (filepath)
         % Paradigm
-        opt.DataType string {mustBeMember(opt.DataType, ["task", "rs"])} = "rs"
-        opt.WindowLength double = 4  % seconds, RS + continuous only
+        opt.DataType string {mustBeMember(opt.DataType, ["task", "rs"])} 
+        opt.WindowLength double % seconds, RS + continuous only
         % Brainstorm
-        opt.ProtocolName string = "HRB_Protocol"
-        opt.SubjectName string = ""
-        opt.UseDefaultAnat logical = true
+        opt.ProtocolName string
+        opt.SubjectName string
+        opt.UseDefaultAnat logical 
         opt.MRIFile
-        opt.BrainstormDbDir string = ""
-        opt.SkipExisting logical = false
-        opt.ConditionName string = ""
+        opt.BrainstormDbDir string 
+        opt.SkipExisting logical 
+        opt.ConditionName string 
         % Pipeline Output Options
         opt.Save logical
         opt.SaveName string
