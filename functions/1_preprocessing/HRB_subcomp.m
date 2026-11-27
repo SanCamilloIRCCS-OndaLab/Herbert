@@ -31,9 +31,9 @@ function [EEG] = HRB_subcomp(EEG, opt)
     arguments(Input)
         EEG struct
         % Optional
-        opt.Components double {mustBeNumeric} = []
-        opt.Keep logical = false
-        opt.Visualize logical = false
+        opt.Components double {mustBeNumeric} 
+        opt.Keep logical 
+        opt.Visualize logical 
         % Save Options
         opt.Save logical
         opt.SaveName string
@@ -85,8 +85,8 @@ function [EEG] = HRB_subcomp(EEG, opt)
         try
             % Make sure output folder is consistent 
             if config.OutputFolder == ""
-                nowstr = string(datetime("now", "Format","yyyyMMdd_HHmmss"));
-                config.OutputFolder = fullfile("output", nowstr);
+                gcfg = HRB_loadConfig("general", "save");
+                config.OutputFolder = gcfg.OutputFolder;
             end
 
             saveFolder = fullfile(config.OutputFolder, module);
