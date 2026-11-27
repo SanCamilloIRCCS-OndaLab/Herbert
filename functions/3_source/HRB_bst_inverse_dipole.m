@@ -16,11 +16,11 @@ function EEG = HRB_bst_inverse_dipole(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.DipoleNoiseCovReg string {mustBeMember(opt.DipoleNoiseCovReg, ["regularize","median","diagonal","none","auto"])} = "auto"
-    opt.DipolOrientation string {mustBeMember(opt.DipolOrientation, ["constrained","unconstrained"])} = "constrained"
-    opt.ProcessOption string {mustBeMember(opt.ProcessOption, ["kernel_shared","kernel_perfile","full"])} = "kernel_shared"
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.DipoleNoiseCovReg string {mustBeMember(opt.DipoleNoiseCovReg, ["regularize","median","diagonal","none","auto"])} 
+    opt.DipolOrientation string {mustBeMember(opt.DipolOrientation, ["constrained","unconstrained"])} 
+    opt.ProcessOption string {mustBeMember(opt.ProcessOption, ["kernel_shared","kernel_perfile","full"])} 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
