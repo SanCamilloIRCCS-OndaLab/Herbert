@@ -37,11 +37,11 @@ function [EEG] = HRB_epoch(EEG, opt)
     arguments(Input)
         EEG struct
         % Optional
-        opt.Mode string {mustBeMember(opt.Mode, ["Event", "Time"])} = "Event"
-        opt.Events = []
-        opt.Recurrence double = 1 %seconds
-        opt.Limits (1,2) double = [-1 2]
-        opt.Baseline double = []
+        opt.Mode string {mustBeMember(opt.Mode, ["Event", "Time"])} 
+        opt.Events 
+        opt.Recurrence double %seconds
+        opt.Limits (1,2) double 
+        opt.Baseline double 
         % Save Options
         opt.Save logical
         opt.SaveName string
