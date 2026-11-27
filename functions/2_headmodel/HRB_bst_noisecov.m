@@ -49,12 +49,12 @@ function EEG = HRB_bst_noisecov(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.Target string {mustBeMember(opt.Target, ["noise","data"])} = "noise"
-    opt.NoiseCovBaseline double = []
-    opt.NoiseCovSensorTypes string = "EEG"
-    opt.NoiseCovIdentity logical = false
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.Target string {mustBeMember(opt.Target, ["noise","data"])} 
+    opt.NoiseCovBaseline double 
+    opt.NoiseCovSensorTypes string
+    opt.NoiseCovIdentity logical 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string
     % Pipeline Output Options
     opt.Save logical
     opt.SaveName string
