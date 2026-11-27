@@ -36,7 +36,7 @@ arguments(Input)
     opt.Method string {mustBeMember(opt.Method, ["zapline", "notch"])}
 
     % Zapline parameters
-    opt.ZapNoiseFreqs = 'line'
+    opt.ZapNoiseFreqs 
     opt.ZapDetectorThreshold double
     opt.ZapChunkLength double
     opt.ZapAdaptiveNRemove logical
@@ -77,8 +77,8 @@ log = HRB_loggerSetUp(module, logConfig);
 
 %% Output folder
 if config.OutputFolder == "" && config.Save
-    timestamp = string(datetime("now", "Format","yyyyMMdd_HHmmss"));
-    config.OutputFolder = fullfile("output", timestamp);
+    gcfg = HRB_loadConfig("general", "save");
+    config.OutputFolder = gcfg.OutputFolder;
 end
 
 if config.Save && ~exist(config.OutputFolder, 'dir')
