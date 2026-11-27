@@ -31,10 +31,10 @@ function [EEG] = HRB_reref(EEG, opt)
     arguments(Input)
         EEG struct
         % Optional
-        opt.RefType string {mustBeMember(opt.RefType, ["average","channel"])} = "average"
-        opt.RefChannels string = string.empty(1,0) % Labels; used only for 'channel'
-        opt.Exclude string = string.empty(1,0)     % Labels excluded from the reference
-        opt.KeepRef logical = false                % Keep reference channel after reref
+        opt.RefType string {mustBeMember(opt.RefType, ["average","channel"])} 
+        opt.RefChannels string  % Labels; used only for 'channel'
+        opt.Exclude string  % Labels excluded from the reference
+        opt.KeepRef logical         % Keep reference channel after reref
         % Save Options
         opt.Save logical
         opt.SaveName string
