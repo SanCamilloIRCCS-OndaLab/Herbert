@@ -5,23 +5,23 @@ function EEG = HRB_bst_connectivity_gc(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.GCMethod string {mustBeMember(opt.GCMethod, ["bst","mvgc"])} = "bst"
-    opt.GCDirection string {mustBeMember(opt.GCDirection, ["in","out","both"])} = "both"
-    opt.GCOrder double = 10
-    opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} = "NxN"
-    opt.TimeWindow double = []
-    opt.SelectScouts logical = true
-    opt.Atlas string = ""
-    opt.Scouts string = ""
-    opt.FlattenPCA logical = false
-    opt.ScoutFunction string {mustBeMember(opt.ScoutFunction, ["mean","max","std","pca"])} = "mean"
-    opt.ScoutTime string {mustBeMember(opt.ScoutTime, ["before","after"])} = "after"
-    opt.FreqBands cell = {}
-    opt.AvgWinLength double = 1
-    opt.AvgWinOverlap double = 50
-    opt.SaveMode string {mustBeMember(opt.SaveMode, ["separately","average","concatenate"])} = "separately"
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.GCMethod string {mustBeMember(opt.GCMethod, ["bst","mvgc"])} 
+    opt.GCDirection string {mustBeMember(opt.GCDirection, ["in","out","both"])} 
+    opt.GCOrder double 
+    opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} 
+    opt.TimeWindow double 
+    opt.SelectScouts logical 
+    opt.Atlas string 
+    opt.Scouts string 
+    opt.FlattenPCA logical 
+    opt.ScoutFunction string {mustBeMember(opt.ScoutFunction, ["mean","max","std","pca"])} 
+    opt.ScoutTime string {mustBeMember(opt.ScoutTime, ["before","after"])} 
+    opt.FreqBands cell 
+    opt.AvgWinLength double 
+    opt.AvgWinOverlap double 
+    opt.SaveMode string {mustBeMember(opt.SaveMode, ["separately","average","concatenate"])} 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
