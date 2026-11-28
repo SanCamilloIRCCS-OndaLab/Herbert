@@ -392,6 +392,7 @@ connectivity.bst_connectivity.TimeRes   = "full";     % "full"|"windowed"|"none"
  
 % Correlation params (omni + HRB_bst_connectivity_corr)
 connectivity.bst_connectivity.ScalarProduct = false;
+connectivity.bst_connectivity_corr.TimeRes = "none";
  
 % Granger causality params (omni + HRB_bst_connectivity_gc)
 connectivity.bst_connectivity.GCMethod    = "bst";   % "bst"|"mvgc"

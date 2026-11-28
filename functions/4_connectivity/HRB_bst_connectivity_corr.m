@@ -14,21 +14,21 @@ function EEG = HRB_bst_connectivity_corr(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.ScalarProduct logical = false
-    opt.TimeRes string {mustBeMember(opt.TimeRes, ["windowed","none"])} = "none"
-    opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} = "NxN"
-    opt.TimeWindow double = []
-    opt.SelectScouts logical = true
-    opt.Atlas string = ""
-    opt.Scouts string = ""
-    opt.FlattenPCA logical = false
-    opt.ScoutFunction string {mustBeMember(opt.ScoutFunction, ["mean","max","std","pca"])} = "mean"
-    opt.ScoutTime string {mustBeMember(opt.ScoutTime, ["before","after"])} = "after"
-    opt.AvgWinLength double = 1
-    opt.AvgWinOverlap double = 50
-    opt.SaveMode string {mustBeMember(opt.SaveMode, ["separately","average","concatenate"])} = "separately"
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.ScalarProduct logical 
+    opt.TimeRes string {mustBeMember(opt.TimeRes, ["windowed","none"])} 
+    opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} 
+    opt.TimeWindow double 
+    opt.SelectScouts logical 
+    opt.Atlas string 
+    opt.Scouts string 
+    opt.FlattenPCA logical 
+    opt.ScoutFunction string {mustBeMember(opt.ScoutFunction, ["mean","max","std","pca"])} 
+    opt.ScoutTime string {mustBeMember(opt.ScoutTime, ["before","after"])} 
+    opt.AvgWinLength double 
+    opt.AvgWinOverlap double
+    opt.SaveMode string {mustBeMember(opt.SaveMode, ["separately","average","concatenate"])} 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
@@ -40,7 +40,8 @@ arguments(Input)
 end
 
 module = "connectivity";
-config    = HRB_loadConfig(module, "bst_connectivity", opt);
+config    = mergeStruct(HRB_loadConfig(module, "bst_connectivity"), ...
+    HRB_loadConfig(module, "bst_connectivity_corr"), opt);
 logConfig = HRB_loadConfig(module, "logging", opt);
 log = HRB_loggerSetUp(module, logConfig);
 
@@ -195,7 +196,9 @@ pcaEdit = struct('Method','pca','Baseline',[-0.1,0],'DataTimeWindow',[0,1],'Remo
 
 switch config.TimeRes
     case "windowed", timeResStr = 'windowed';
-    otherwise,       timeResStr = 'none';
+    case "none",       timeResStr = 'none';
+    otherwise
+        error("HRB:InvalidParam", 'corr: TimeRes must be "windowed" or "none" (got "%s").', config.TimeRes);
 end
 
 if strcmp(config.Topology,'NxN')
