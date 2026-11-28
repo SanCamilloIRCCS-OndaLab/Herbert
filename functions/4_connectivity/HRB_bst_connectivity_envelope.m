@@ -5,23 +5,23 @@ function EEG = HRB_bst_connectivity_envelope(InputData, opt)
 
 arguments(Input)
     InputData
-    opt.EnvMetric string {mustBeMember(opt.EnvMetric, ["penv","oenv"])} = "penv"
-    opt.TFMethod string {mustBeMember(opt.TFMethod, ["hilbert","morlet","stft"])} = "hilbert"
-    opt.TimeRes string {mustBeMember(opt.TimeRes, ["full","windowed","none"])} = "full"
-    opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} = "NxN"
-    opt.TimeWindow double = []
-    opt.SelectScouts logical = true
-    opt.Atlas string = ""
-    opt.Scouts string = ""
-    opt.FlattenPCA logical = false
-    opt.ScoutFunction string {mustBeMember(opt.ScoutFunction, ["mean","max","std","pca"])} = "mean"
-    opt.ScoutTime string {mustBeMember(opt.ScoutTime, ["before","after"])} = "after"
-    opt.FreqBands cell = {}
-    opt.AvgWinLength double = 1
-    opt.AvgWinOverlap double = 50
-    opt.SaveMode string {mustBeMember(opt.SaveMode, ["separately","average","concatenate"])} = "separately"
-    opt.ProtocolName string = "HRB_Protocol"
-    opt.BrainstormDbDir string = ""
+    opt.EnvMetric string {mustBeMember(opt.EnvMetric, ["penv","oenv"])} 
+    opt.TFMethod string {mustBeMember(opt.TFMethod, ["hilbert","morlet","stft"])} 
+    opt.TimeRes string {mustBeMember(opt.TimeRes, ["full","windowed","none"])} 
+    opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} 
+    opt.TimeWindow double 
+    opt.SelectScouts logical 
+    opt.Atlas string 
+    opt.Scouts string 
+    opt.FlattenPCA logical 
+    opt.ScoutFunction string {mustBeMember(opt.ScoutFunction, ["mean","max","std","pca"])} 
+    opt.ScoutTime string {mustBeMember(opt.ScoutTime, ["before","after"])} 
+    opt.FreqBands cell 
+    opt.AvgWinLength double 
+    opt.AvgWinOverlap double
+    opt.SaveMode string {mustBeMember(opt.SaveMode, ["separately","average","concatenate"])} 
+    opt.ProtocolName string 
+    opt.BrainstormDbDir string 
     opt.Save logical
     opt.SaveName string
     opt.OutputFolder string
