@@ -20,6 +20,9 @@ function [EEG] = HRB_linenoise(EEG, opt)
 %   ZapAdaptiveSigma (logical): Automatic adaptation of noiseCompDetectSigma (default true)
 %   ZapSigmaThresh (double): Initial sigma threshold for outlier detection (default 3)
 %   ZapPlot (logical): Plot Zapline results (default false)
+%   ZapIsolate (logical): Run pop_zapline_plus in a separate MATLAB process
+%                         so that a crash becomes the error
+%                         HRB:ZaplineCrashed (default false)
 %
 %   -- Notch Options --
 %   NotchFreq (double): Base line frequency to remove (e.g., 50 or 60)
@@ -36,7 +39,7 @@ arguments(Input)
     opt.Method string {mustBeMember(opt.Method, ["zapline", "notch"])}
 
     % Zapline parameters
-    opt.ZapNoiseFreqs 
+    opt.ZapNoiseFreqs
     opt.ZapDetectorThreshold double
     opt.ZapChunkLength double
     opt.ZapAdaptiveNRemove logical
@@ -44,6 +47,7 @@ arguments(Input)
     opt.ZapAdaptiveSigma logical
     opt.ZapSigmaThresh double
     opt.ZapPlot logical
+    opt.ZapIsolate logical
 
     % Notch parameters
     opt.NotchFreq double
@@ -115,15 +119,20 @@ if config.Method == "zapline"
             config.ZapAdaptiveSigma, ...
             config.ZapSigmaThresh));
 
-        EEG = pop_zapline_plus(EEG, ...
-            'noisefreqs', parsedNoiseFreqs, ...
+        zapArgs = {'noisefreqs', parsedNoiseFreqs, ...
             'coarseFreqDetectPowerDiff', config.ZapDetectorThreshold, ...
             'chunkLength', config.ZapChunkLength, ...
             'adaptiveNremove', double(config.ZapAdaptiveNRemove), ...
             'fixedNremove', config.ZapFixedNRemove, ...
             'adaptiveSigma', double(config.ZapAdaptiveSigma), ...
             'noiseCompDetectSigma', config.ZapSigmaThresh, ...
-            'plotResults', double(config.ZapPlot));
+            'plotResults', double(config.ZapPlot)};
+        if config.ZapIsolate
+            log.info("ZapIsolate=true: running pop_zapline_plus in a separate MATLAB process");
+            EEG = local_zapline_isolated(EEG, zapArgs);
+        else
+            EEG = pop_zapline_plus(EEG, zapArgs{:});
+        end
 
         % Notch
     elseif config.Method == "notch"
@@ -176,5 +185,29 @@ if config.Save
 end
 
 log.info("Line noise rejection completed")
+end
+
+% Helper
+function EEG = local_zapline_isolated(EEG, zapArgs)
+% Run pop_zapline_plus in a child MATLAB (-batch). A segfault kills only the
+% child: here it becomes a typed MATLAB error (HRB:ZaplineCrashed) that
+% HRB_runPipeline records as a failed universe instead of losing the run.
+tmpDir = tempname; mkdir(tmpDir);
+cleanupObj = onCleanup(@() rmdir(tmpDir, 's'));
+inFile  = fullfile(tmpDir, 'in.mat');
+outFile = fullfile(tmpDir, 'out.mat');
+p = path;   % child gets the same path (EEGLAB + plugins)
+save(inFile, 'EEG', 'zapArgs', 'p', '-v7.3');
+cmd = sprintf(['load(''%s''); path(p); EEG = pop_zapline_plus(EEG, zapArgs{:}); ' ...
+               'save(''%s'', ''EEG'', ''-v7.3'');'], inFile, outFile);
+matlabExe = fullfile(matlabroot, 'bin', 'matlab');
+[status, out] = system(sprintf('"%s" -batch "%s"', matlabExe, cmd));
+if status ~= 0 || ~isfile(outFile)
+    tailOut = strtrim(out(max(1, end-1000):end));
+    error("HRB:ZaplineCrashed", ...
+        "pop_zapline_plus failed in the isolated process (exit %d). Last output:\n%s", status, tailOut);
+end
+S = load(outFile, 'EEG');
+EEG = S.EEG;
 end
 
