@@ -105,6 +105,16 @@ preproc.linenoise.Save                 = false;
 preproc.linenoise.SaveName             = "linenoise";
 preproc.linenoise.OutputFolder         = "";
 
+% Hard-bad channels 
+preproc.hardBadChannels.FlatStd = 0.1; %[uv]
+preproc.hardBadChannels.LineFreq = 50; %[Hz]
+preproc.hardBadChannels.LineHalfBand = 0.5; %[Hz]
+preproc.hardBadChannels.LineRatio = 50; % x median
+preproc.hardBadChannels.SaveExcludedChannels = true;
+preproc.hardBadChannels.Save = false;
+preproc.hardBadChannels.SaveName = "hardBadChannels";
+preproc.hardBadChannels.OutputFolder = "";
+
 % Chan Rej
 preproc.removeChannels.Channels = {};
 preproc.removeChannels.EEGLAB = {};
