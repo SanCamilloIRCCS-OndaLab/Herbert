@@ -266,7 +266,6 @@ headmodel.bst_import.ProtocolName    = "HRB_Protocol";
 headmodel.bst_import.SubjectName     = "";    
 headmodel.bst_import.UseDefaultAnat  = true;
 headmodel.bst_import.MRIFile = "";
-headmodel.bst_import.FreeSurferDir = "";
 headmodel.bst_import.BrainstormDbDir = "";
 headmodel.bst_import.ConditionName = "";
 headmodel.bst_import.SkipExisting    = false;  % true = skip if condition exists in BST
@@ -281,7 +280,6 @@ headmodel.bst_import.LogFileDir  = getCodeFolder();
 headmodel.bst_import.LogFileName = "HRB_bst_import.log";
 
 % bst_headmodel
-headmodel.bst_headmodel.Method              = "OpenMEEG";
 headmodel.bst_headmodel.SourceSpace         = "cortex";
 headmodel.bst_headmodel.ChanLocs            = "";
 headmodel.bst_headmodel.ChanLocsTemplate    = "";
@@ -325,10 +323,8 @@ config.headmodel = headmodel;
 source = struct();
 
 % bst_inverse
-source.bst_inverse.Method           = "mne";         % "mne" | "lcmv" | "dipole"
 source.bst_inverse.ProcessOption    = "kernel_shared"; % "kernel_shared" | "kernel_perfile" | "full"
 source.bst_inverse.DipolOrientation = "constrained";  % "constrained" | "loose" | "unconstrained"
-source.bst_inverse.SourceSpace      = "cortex";       % "cortex" | "volume"
 source.bst_inverse.ProtocolName     = "HRB_Protocol";
 source.bst_inverse.BrainstormDbDir  = "";
 
@@ -382,9 +378,6 @@ connectivity.bst_connectivity.AvgWinLength  = 1;
 connectivity.bst_connectivity.AvgWinOverlap = 50;
 connectivity.bst_connectivity.ProtocolName  = "HRB_Protocol";
 connectivity.bst_connectivity.BrainstormDbDir = "";
- 
-% Omni-only param (ignored by sub-functions which fix the metric in their name)
-connectivity.bst_connectivity.Metric = "coh"; % "corr"|"coh"|"gc"|"gc_spectral"|"plv"|"envelope"|"pte"
  
 % Coherence params (omni + HRB_bst_connectivity_coh)
 connectivity.bst_connectivity.CohMetric = "mscohere"; % "mscohere"|"icoh"|"lcohere2019"
