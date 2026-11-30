@@ -55,11 +55,6 @@ preproc.chanedit.Method = "template";
 preproc.chanedit.Template = "";
 preproc.File = "";
 
-% Import data
-preproc.import.Save = true;
-preproc.import.SaveName = "import";
-preproc.import.OutputFolder = "";
-
 % Channel locations
 preproc.chanlocs.Template     = "auto";
 preproc.chanlocs.MinMatchRate = 0.90;
