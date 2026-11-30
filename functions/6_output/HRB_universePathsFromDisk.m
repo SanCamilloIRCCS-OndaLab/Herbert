@@ -40,7 +40,8 @@ function P = HRB_universePathsFromDisk(runRoot, manifest, opt)
 %  NAME-VALUE
 %    Subjects     string   subject ids to account for (raw EEG.subject form or
 %                          clean folder form — both accepted). Empty (default)
-%                          => discover every subject folder under runRoot.
+%                          => every folder under runRoot except shared and
+%                          HRB_results.
 %    Report       table    optional long report to layer exact labels; needs
 %                          subj_id, status, error_msg and universe_id|label
 %    EmptyPattern string   fallback: substring in report error_msg flagging a
@@ -80,7 +81,7 @@ if isempty(opt.Subjects)
     d     = dir(runRootC);
     d     = d([d.isdir] & ~startsWith({d.name}, '.'));
     names = string({d.name});
-    subjFolders = names(~ismember(names, "shared"));    % subject dirs only
+    subjFolders = names(~ismember(names, ["shared", "HRB_results"]));    % subject dirs only
 else
     subjFolders = replace(opt.Subjects, ["_"," "], "-"); % raw -> folder convention
 end
