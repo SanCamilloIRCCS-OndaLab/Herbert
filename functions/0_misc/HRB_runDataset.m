@@ -29,6 +29,12 @@ function [results, allNames] = HRB_runDataset(csvPath, pipeline, opts)
 %    subject_id  — identifier used in BST, SaveName, and output folders
 %    exclude     — 1 = skip this subject; 0 = process
 %
+% OUTPUT FILES
+%    <RunFolder>/HRB_results/<subj>.mat  per-subject status ledger, written
+%        when the subject ends (ok or dataset_failed; none for exclude=1):
+%        res (per universe: subject + HRB_* fields, no data), names,
+%        subject, pipeline, time. Read by HRB_pipelineReportFromDisk.
+%
 % Author: Ettore Napoli - University of Bologna, 2026
 
 arguments
@@ -127,6 +133,7 @@ for i = 1:nTotal
         fprintf('[HRB_runDataset] (%d/%d) Running pipeline\n', i, nTotal);
         [results{i}, allNames{i}] = HRB_runPipeline(EEG, pipeline, ...
             OutputFolder=runFolder, Resume=opts.Resume);
+        local_save_results(runFolder, subjId, results{i}, allNames{i}, pipeline);
         if ~opts.KeepData
             results{i} = cellfun(@local_strip_data, results{i}, 'UniformOutput', false);
         end
@@ -139,6 +146,7 @@ for i = 1:nTotal
             'error',      ME.message, ...
             'stack',      ME.stack);
         allNames{i} = {};
+        local_save_results(runFolder, subjId, results{i}, allNames{i}, pipeline);
     end
 end
 
@@ -226,12 +234,53 @@ switch lower(ext)
 end
 end
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%===================================
 function u = local_strip_data(u)
 %local_strip_data  Keep metadata (subject, etc.brainstorm, HRB_* fields), drop
 %  the heavy arrays. pipelineReport and collectFC only need metadata.
 if isstruct(u)
     if isfield(u, 'data'),   u.data   = []; end
     if isfield(u, 'icaact'), u.icaact = []; end
+end
+end
+
+
+% =========================================================================
+function local_save_results(runFolder, subjId, res, names, pipeline)
+%local_save_results  Persist the per-subject status ledger to
+%  <runFolder>/HRB_results/<subj>.mat (subj with '_' -> '-', as the subject
+%  folder). Status only: per universe 'subject' and the HRB_* fields, no
+%  data. Read by HRB_pipelineReportFromDisk. Saved to a .part file and
+%  renamed, so a crash while saving never leaves a truncated ledger.
+%  Never throws: a write error is a warning, not a dataset failure.
+try
+    if iscell(res)
+        res = cellfun(@(u) local_status_only(u, subjId), res, 'UniformOutput', false);
+    end
+    S = struct('res', {res}, 'names', {names}, 'subject', subjId, ...
+               'pipeline', char(pipeline), ...
+               'time', char(datetime("now", "Format", "yyyy-MM-dd HH:mm:ss")));
+    outDir = fullfile(char(runFolder), 'HRB_results');
+    if ~isfolder(outDir), mkdir(outDir); end
+    fName   = fullfile(outDir, [replace(subjId, '_', '-') '.mat']);
+    tmpName = [fName '.part'];
+    save(tmpName, '-struct', 'S', '-mat');
+    movefile(tmpName, fName, 'f');
+catch ME
+    warning("HRB:ResultsNotSaved", "HRB_results not saved for %s: %s", subjId, ME.message);
+end
+end
+
+% =========================================================================
+function s = local_status_only(u, subjId)
+%local_status_only  Keep only what HRB_pipelineReport reads from a universe.
+s = struct('subject', subjId, 'HRB_failed', false);
+if isstruct(u)
+    keep = {'HRB_failed','HRB_error','HRB_errorId','HRB_function', ...
+            'HRB_step','HRB_universe','HRB_report'};
+    keep = keep(isfield(u, keep));
+    for k = 1:numel(keep)
+        s.(keep{k}) = u.(keep{k});
+    end
 end
 end
