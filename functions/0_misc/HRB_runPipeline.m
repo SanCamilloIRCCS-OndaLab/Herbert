@@ -18,9 +18,15 @@
 %    data  = cell, one element per universe (EEG struct or HRB_failed struct)
 %    names = cell, branch name (hierarchical, filesep-separated) per universe
 %
+% Files:
+%    HRB_failure.txt = written in a universe's output folder when one of its
+%                      steps fails ("key: value" header, blank line, full
+%                      report); removed when that universe is run again.
+%                      Read by HRB_pipelineReportFromDisk.
+%
 % Authors: Alessandro Tonin, IRCCS San Camillo Hospital, 2024
 %
-% See also: HRB_RUNDATASET, HRB_VALIDATEPIPELINE
+% See also: HRB_RUNDATASET, HRB_VALIDATEPIPELINE, HRB_PIPELINEREPORTFROMDISK
 
 function [data, names] = HRB_runPipeline(data, pipelineFile, opt)
 arguments (Input)
@@ -335,6 +341,11 @@ end
 prevNameFlat = strrep(current_name, filesep, '_');
 
 try
+    % A failure file left by an earlier run is stale
+    staleFail = fullfile(universeFolder, "HRB_failure.txt");
+    if isfile(staleFail)
+        delete(staleFail);
+    end
     out_data = run_step(current_data, universe, universeFolder, prevNameFlat, config.Resume);
 catch ME
     report = getReport(ME, 'extended', 'hyperlinks', 'off'); %full stack (file and line)
@@ -349,6 +360,8 @@ catch ME
         'HRB_errorId', ME.identifier, 'HRB_report', report, ...
         'HRB_function', char(universe.function), ...
         'HRB_step', n_steps, 'HRB_universe', n_universe, 'subject', subjOut);
+    local_write_failure(universeFolder, out_data, getStepName(universe), ...
+        strrep(char(branchName), filesep, '/'));
 end
 
 if l_multiverse > 1
@@ -361,4 +374,34 @@ else
     out_name = current_name;
 end
 
+end
+
+% Helper
+function local_write_failure(folder, f, stepName, branch)
+% Write HRB_failure.txt in a universe folder: "key: value" header (one
+% line per key, message flattened), a blank line, then the full report.
+% Read back by HRB_pipelineReportFromDisk. Never throws: an I/O error is
+% a warning, not a crash of the whole step.
+fid = -1;
+try
+    msg = strtrim(regexprep(f.HRB_error, '\s*[\r\n]+\s*', ' '));
+    hdr = sprintf(['subject: %s\nstep: %d\nuniverse: %d\nfunction: %s\n' ...
+        'name: %s\nbranch: %s\nerror_id: %s\nmessage: %s\ntime: %s\n'], ...
+        f.subject, f.HRB_step, f.HRB_universe, f.HRB_function, ...
+        stepName, branch, f.HRB_errorId, msg, ...
+        char(datetime("now", "Format", "yyyy-MM-dd HH:mm:ss")));
+    fid = fopen(fullfile(folder, "HRB_failure.txt"), "w");
+    if fid < 0
+        error("HRB:FailureNotWritten", "Cannot open HRB_failure.txt for writing.");
+    end
+    fprintf(fid, "%s\n%s\n", hdr, f.HRB_report);
+    fclose(fid);
+    fid = -1;
+catch MEw
+    if fid >= 0
+        fclose(fid);
+    end
+    warning("HRB:FailureNotWritten", "HRB_failure.txt not written in %s: %s", ...
+        folder, MEw.message);
+end
 end
