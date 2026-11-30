@@ -50,11 +50,6 @@ config.general = general;
 %% PREPROCESSING
 preproc = struct();
 
-% All the configurations
-preproc.chanedit.Method = "template";
-preproc.chanedit.Template = "";
-preproc.File = "";
-
 % Channel locations
 preproc.chanlocs.Template     = "auto";
 preproc.chanlocs.MinMatchRate = 0.90;
