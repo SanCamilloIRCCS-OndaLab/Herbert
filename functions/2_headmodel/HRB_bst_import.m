@@ -68,9 +68,17 @@ function [EEG] = HRB_bst_import(InputData, opt)
     %% Parsing Arguments
     config = HRB_loadConfig(module, "bst_import", opt);
 
+    if config.OutputFolder == ""
+        gcfg = HRB_loadConfig("general", "save");
+        config.OutputFolder = gcfg.OutputFolder;
+    end
+    if ~exist(config.OutputFolder, 'dir')
+        mkdir(config.OutputFolder);
+    end
+    
     %% Logger
     
-    logConfig = HRB_loadConfig(module, "bst_import", opt);
+    logConfig = HRB_loadConfig("general", "logging", config);
     logConfig.LogFileDir = fullfile(config.OutputFolder, "bst_import");
     log = HRB_loggerSetUp("general", logConfig);
     % =========================================================================
@@ -122,19 +130,7 @@ function [EEG] = HRB_bst_import(InputData, opt)
     else
         conditionName = upper(char(config.DataType)); % 'RS' or 'TASK'
     end
-    log.info(sprintf("BST condition name: '%s'", conditionName));
-
-    % =========================================================================
-    %% 3. Output folder
-    % =========================================================================
-    if config.OutputFolder == ""
-        gcfg = HRB_loadConfig("general", "save");
-        config.OutputFolder = gcfg.OutputFolder;
-    end
-    if ~exist(config.OutputFolder, 'dir')
-        mkdir(config.OutputFolder);
-    end
-
+    log.info(sprintf("BST condition name: '%s'", conditionName));                                                               
     
     %% 4. Brainstorm: start (server mode), DB, protocol (created if missing)
     
