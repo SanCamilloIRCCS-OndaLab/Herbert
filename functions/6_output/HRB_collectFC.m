@@ -29,14 +29,25 @@ function T = HRB_collectFC(protocolName, subjectList, opt)
 %   roi_to         string   target ROI (from RowNames)
 %   freq_band      string   frequency band name from Freqs (e.g. "alpha")
 %   fc_value       double   connectivity value (time-averaged if AverageTime=true)
-%   [time_s]       double   time in seconds — present only if AverageTime=false
-%
+%   [time_s]       double   time in seconds; only if AverageTime=false (before fc_value)
+%   method         string   connectivity method recorded by Brainstorm in the
+%                           result file (Method field, e.g. "cohere", "wpli", "granger")
+%   bst_file       string   Brainstorm result file the row comes from (path
+%                           relative to the protocol data folder)
 % PREREQUISITES:
 %   - Brainstorm server must be running before calling this function.
 %   - Universe labels in BST Comments must follow the format produced by
 %     HRB_runPipeline: '{subjIdClean}_{filter}_{headmodel}_{inverse}_{connectivity}'
 %     where subjIdClean = strrep(subjId, '_', '-').
 %     Comments without that prefix are skipped (warning HRB:NoSubjPrefix)
+% Duplicate universes:
+%   Each subject/universe pair is expected to come from a single result
+%   file. If the same universe label is found in more than one file (e.g.
+%   the same pipeline run twice into one protocol), all rows are kept and
+%   a warning HRB:DuplicateUniverse lists the pairs; the bst_file column
+%   tells the files apart. Running each analysis into a new protocol
+%   avoids this.
+%
 % Authors: Ettore Napoli, University of Bologna, 2026
 
 arguments
@@ -74,13 +85,14 @@ end
 
 % Column structure depends on AverageTime
 if opt.AverageTime
-    nCols    = 6;
-    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','fc_value'};
+    nCols    = 8;
+    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','fc_value','method','bst_file'};
 else
-    nCols    = 7;
-    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','time_s','fc_value'};
+    nCols    = 9;
+    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','time_s','fc_value','method','bst_file'};
 end
 C = cell(0, nCols);  % accumulate rows here
+srcKey = strings(0, 1);  % "subject | universe" of every result file read (duplicate check)
 
 % Set BST protocol
 iProtocol = bst_get('Protocol', char(protocolName));
@@ -146,6 +158,11 @@ for iSubj = 1:nSubj
             % Load BST timefreq file (path is relative to protocol folder)
             tf = in_bst_timefreq(sStudy.Timefreq(iTF).FileName);
             fprintf('  iTF=%d/%d\n', iTF, numel(sStudy.Timefreq));
+            tfFile   = string(sStudy.Timefreq(iTF).FileName);   % relative to the protocol data folder
+            tfMethod = "";
+            if isfield(tf, 'Method') && ~isempty(tf.Method)
+                tfMethod = string(tf.Method);
+            end
 
             % Detect storage format (symmetric, directed, cross-connectivity, etc.)
             [pairMap, ~] = local_detect_storage(tf);
@@ -196,20 +213,34 @@ for iSubj = 1:nSubj
                 for f = 1:nFreq
                     if opt.AverageTime
                         fc_val = TF_proc(iTFrow, f);
-                        C(end+1, :) = {subjId, universeLabel, roiFrom, roiTo, freqNames(f), fc_val}; %#ok<AGROW>
+                        C(end+1, :) = {subjId, universeLabel, roiFrom, roiTo, freqNames(f), fc_val, tfMethod, tfFile};
                     else
                         fcVec = squeeze(TF_proc(iTFrow, :, f))';   % [nTimePts × 1] column
                         chunk = [repmat({subjId, universeLabel, roiFrom, roiTo, freqNames(f)}, nTimePts, 1), ...
                             num2cell(timeVec), ...
-                            num2cell(fcVec)];
+                            num2cell(fcVec), ...
+                            repmat({tfMethod, tfFile}, nTimePts, 1)];
                         C = [C; chunk];
                     end
                 end
             end
+            srcKey(end+1, 1) = subjId + " | " + universeLabel;
 
         end  % iTF
     end  % iSt
 end  % iSubj
+
+% A universe of a subject must come from a single result file
+[uKey, ~, iKey] = unique(srcKey);
+nFiles = accumarray(iKey, 1, [numel(uKey) 1]);
+if any(nFiles > 1)
+    dupKeys = uKey(nFiles > 1);
+    warning('HRB:DuplicateUniverse', ...
+        ['%d subject/universe pair(s) found in more than one result file ' ...
+        '(e.g. the same pipeline run twice into one protocol). All rows are kept; ' ...
+        'the bst_file column tells them apart:\n  %s'], ...
+        numel(dupKeys), strjoin(dupKeys', newline + "  "));
+end
 
 % Assemble output table
 if isempty(C)
@@ -221,7 +252,7 @@ end
 T = cell2table(C, 'VariableNames', varNames);
 
 % Ensure correct types (cell2table may leave string columns as cell-of-char)
-strCols = {'subj_id','universe_label','roi_from','roi_to','freq_band'};
+strCols = {'subj_id','universe_label','roi_from','roi_to','freq_band', 'method', 'bst_file'};
 for k = 1:numel(strCols)
     if iscell(T.(strCols{k}))
         T.(strCols{k}) = string(T.(strCols{k}));
