@@ -147,14 +147,20 @@ scoutsCell = {selectedAtlas, selectedScouts};
 switch config.ScoutFunction
     case "mean", scoutFuncStr = 'mean'; case "max", scoutFuncStr = 'max';
     case "std",  scoutFuncStr = 'std';  case "pca", scoutFuncStr = 'pca';
+        % ScoutFunction
+    otherwise, error("HRB:InvalidParam", 'ScoutFunction must be "mean", "max", "std" or "pca" (got "%s").', config.ScoutFunction);
 end
 switch config.ScoutTime
     case "before", scoutTimeStr = 'before'; case "after", scoutTimeStr = 'after';
+    % ScoutTime
+    otherwise, error("HRB:InvalidParam", 'ScoutTime must be "before" or "after" (got "%s").', config.ScoutTime);
 end
 switch config.SaveMode
     case "separately", outputMode = 'input';
     case "average",    outputMode = 'avg';
     case "concatenate",outputMode = 'concat';
+     % SaveMode
+    otherwise, error("HRB:InvalidParam", 'SaveMode must be "separately", "average" or "concatenate" (got "%s").', config.SaveMode);
 end
 
 try

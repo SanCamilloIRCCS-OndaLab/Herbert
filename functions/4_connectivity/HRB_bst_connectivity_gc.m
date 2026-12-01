@@ -141,9 +141,14 @@ scoutsCell = {selectedAtlas, selectedScouts};
 switch config.ScoutFunction
     case "mean", scoutFuncStr = 'mean'; case "max", scoutFuncStr = 'max';
     case "std",  scoutFuncStr = 'std';  case "pca", scoutFuncStr = 'pca';
+        % ScoutFunction
+    otherwise, error("HRB:InvalidParam", 'ScoutFunction must be "mean", "max", "std" or "pca" (got "%s").', config.ScoutFunction);
 end
 switch config.ScoutTime
     case "before", scoutTimeStr = 'before'; case "after", scoutTimeStr = 'after';
+        % ScoutTime
+    otherwise, error("HRB:InvalidParam", 'ScoutTime must be "before" or "after" (got "%s").', config.ScoutTime);
+
 end
 % Output mode is a 'radio' (integer) option. in bst: 1=individual,
 % 2=concatenate, 3=average
@@ -151,6 +156,8 @@ switch config.SaveMode
     case "separately", outputMode = 1;
     case "concatenate",outputMode = 2;
     case "average",outputMode = 3;
+        % SaveMode
+    otherwise, error("HRB:InvalidParam", 'SaveMode must be "separately", "average" or "concatenate" (got "%s").', config.SaveMode);
 end
 
 try
@@ -183,6 +190,8 @@ useScouts = ~isempty(scoutsCellConn);
 try
     switch config.GCDirection
         case "in",   dirVal = 1; case "out", dirVal = 2; case "both", dirVal = 3;
+            % GCDirection 
+        otherwise, error("HRB:InvalidParam", 'GCDirection must be "in", "out" or "both" (got "%s").', config.GCDirection);
     end
     if strcmp(config.Topology,'NxN')
         if useScouts
