@@ -23,6 +23,11 @@
 %                      steps fails ("key: value" header, blank line, full
 %                      report); removed when that universe is run again.
 %                      Read by HRB_pipelineReportFromDisk.
+% Brainstorm steps:
+%    steps whose function starts with HRB_bst_ run sequentially, and the
+%    Brainstorm database index is written to disk after each of their
+%    universes, so their results stay listed in the protocol even if MATLAB
+%    stops before the end of the run.
 %
 % Authors: Alessandro Tonin, IRCCS San Camillo Hospital, 2024
 %
@@ -142,6 +147,7 @@ for n_steps = 1:length(steps)
         for idx = 1:(l_data * l_multiverse)
             [new_data{idx}, new_names{idx}] = process_universe( ...
                 idx, data, names, step, l_data, config, n_steps);
+            local_bst_save_db(log);
         end
     else
         parfor idx = 1:(l_data * l_multiverse)
@@ -403,5 +409,20 @@ catch MEw
     end
     warning("HRB:FailureNotWritten", "HRB_failure.txt not written in %s: %s", ...
         folder, MEw.message);
+end
+end
+
+function local_bst_save_db(log)
+% Write the Brainstorm database index (protocol.mat) to disk now. db_save()
+% without arguments skips the write when the last one is less than 10
+% minutes old, so results added since then are listed only in memory and
+% drop out of the protocol if MATLAB stops before the next save.
+if ~brainstorm('status')
+    return;
+end
+try
+    db_save(1);
+catch MEs
+    log.warning(sprintf("Brainstorm database index not saved: %s", MEs.message));
 end
 end
