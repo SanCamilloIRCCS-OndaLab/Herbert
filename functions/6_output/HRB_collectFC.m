@@ -47,6 +47,12 @@ function T = HRB_collectFC(protocolName, subjectList, opt)
 %   a warning HRB:DuplicateUniverse lists the pairs; the bst_file column
 %   tells the files apart. Running each analysis into a new protocol
 %   avoids this.
+% Files missing from the protocol database:
+%   Results are read through the Brainstorm database index. Connectivity
+%   files (timefreq_connect*.mat) present in a study folder but not listed
+%   in the index, e.g. because MATLAB stopped before Brainstorm saved it,
+%   are not read; warning HRB:FilesNotInDatabase lists them. Reloading the
+%   protocol (db_reload_database) adds them back.
 %
 % Authors: Ettore Napoli, University of Bologna, 2026
 
@@ -93,6 +99,7 @@ else
 end
 C = cell(0, nCols);  % accumulate rows here
 srcKey = strings(0, 1);  % "subject | universe" of every result file read (duplicate check)
+notIndexed = strings(0, 1);  % connectivity files on disk missing from the protocol database
 
 % Set BST protocol
 iProtocol = bst_get('Protocol', char(protocolName));
@@ -131,6 +138,20 @@ for iSubj = 1:nSubj
         % Cross-contamination guard (folder match)
         if ~HRB_bst_isSubjectStudy(sStudy.FileName, sSubject.FileName)
             continue;
+        end
+
+        % Connectivity files on disk that the protocol database does not list
+        onDisk = dir(fullfile(fileparts(file_fullpath(sStudy.FileName)), 'timefreq_connect*.mat'));
+        if ~isempty(onDisk)
+            idxNames = strings(0, 1);
+            if ~isempty(sStudy.Timefreq)
+                [~, nIdx, eIdx] = cellfun(@fileparts, {sStudy.Timefreq.FileName}, 'UniformOutput', false);
+                idxNames = string(strcat(nIdx, eIdx));
+            end
+            missing = setdiff(string({onDisk.name}), idxNames);
+            if ~isempty(missing)
+                notIndexed = [notIndexed; string(fileparts(sStudy.FileName)) + "/" + missing(:)];
+            end
         end
         if isempty(sStudy.Timefreq)
             continue;
@@ -240,6 +261,15 @@ if any(nFiles > 1)
         '(e.g. the same pipeline run twice into one protocol). All rows are kept; ' ...
         'the bst_file column tells them apart:\n  %s'], ...
         numel(dupKeys), strjoin(dupKeys', newline + "  "));
+end
+
+% Connectivity files on disk that the protocol database does not list are not read
+if ~isempty(notIndexed)
+    warning('HRB:FilesNotInDatabase', ...
+        ['%d connectivity result file(s) on disk are not listed in the protocol ' ...
+         'database and were not read; reload the protocol (db_reload_database) ' ...
+         'and run HRB_collectFC again:\n  %s'], ...
+        numel(notIndexed), strjoin(notIndexed', newline + "  "));
 end
 
 % Assemble output table
