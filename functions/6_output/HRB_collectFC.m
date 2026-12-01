@@ -24,14 +24,26 @@ function T = HRB_collectFC(protocolName, subjectList, opt)
 %
 % Output table columns (AverageTime=true):
 %   subj_id        string   BST subject ID (with '_', from subjectList)
+%
 %   universe_label string   matches HRB_universeManifest universe_label column
+%
 %   roi_from       string   source ROI (from RefRowNames)
+%
 %   roi_to         string   target ROI (from RowNames)
+%
 %   freq_band      string   frequency band name from Freqs (e.g. "alpha")
+%
 %   fc_value       double   connectivity value (time-averaged if AverageTime=true)
+%
 %   [time_s]       double   time in seconds; only if AverageTime=false (before fc_value)
+%
 %   method         string   connectivity method recorded by Brainstorm in the
 %                           result file (Method field, e.g. "cohere", "wpli", "granger")
+%
+%   measure        string   variant of the method, read from the options saved
+%                           in the result file (e.g. "mscohere", "icohere2019",
+%                           "dpte", "scalarprod"; "" if not applicable)
+%
 %   bst_file       string   Brainstorm result file the row comes from (path
 %                           relative to the protocol data folder)
 % PREREQUISITES:
@@ -91,11 +103,11 @@ end
 
 % Column structure depends on AverageTime
 if opt.AverageTime
-    nCols    = 8;
-    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','fc_value','method','bst_file'};
-else
     nCols    = 9;
-    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','time_s','fc_value','method','bst_file'};
+    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','fc_value','method','measure','bst_file'};
+else
+    nCols    = 10;
+    varNames = {'subj_id','universe_label','roi_from','roi_to','freq_band','time_s','fc_value','method','measure','bst_file'};
 end
 C = cell(0, nCols);  % accumulate rows here
 srcKey = strings(0, 1);  % "subject | universe" of every result file read (duplicate check)
@@ -184,6 +196,7 @@ for iSubj = 1:nSubj
             if isfield(tf, 'Method') && ~isempty(tf.Method)
                 tfMethod = string(tf.Method);
             end
+            tfMeasure = local_measure(tf);
 
             % Detect storage format (symmetric, directed, cross-connectivity, etc.)
             [pairMap, ~] = local_detect_storage(tf);
@@ -234,13 +247,13 @@ for iSubj = 1:nSubj
                 for f = 1:nFreq
                     if opt.AverageTime
                         fc_val = TF_proc(iTFrow, f);
-                        C(end+1, :) = {subjId, universeLabel, roiFrom, roiTo, freqNames(f), fc_val, tfMethod, tfFile};
+                        C(end+1, :) = {subjId, universeLabel, roiFrom, roiTo, freqNames(f), fc_val, tfMethod, tfMeasure, tfFile};
                     else
                         fcVec = squeeze(TF_proc(iTFrow, :, f))';   % [nTimePts × 1] column
                         chunk = [repmat({subjId, universeLabel, roiFrom, roiTo, freqNames(f)}, nTimePts, 1), ...
                             num2cell(timeVec), ...
                             num2cell(fcVec), ...
-                            repmat({tfMethod, tfFile}, nTimePts, 1)];
+                            repmat({tfMethod, tfMeasure, tfFile}, nTimePts, 1)];
                         C = [C; chunk];
                     end
                 end
@@ -282,7 +295,7 @@ end
 T = cell2table(C, 'VariableNames', varNames);
 
 % Ensure correct types (cell2table may leave string columns as cell-of-char)
-strCols = {'subj_id','universe_label','roi_from','roi_to','freq_band', 'method', 'bst_file'};
+strCols = {'subj_id','universe_label','roi_from','roi_to','freq_band','method','measure','bst_file'};
 for k = 1:numel(strCols)
     if iscell(T.(strCols{k}))
         T.(strCols{k}) = string(T.(strCols{k}));
@@ -398,5 +411,49 @@ elseif numel(t) == 2
     tv = linspace(t(1), t(2), nTimePts).';  % [start end] -> samples
 else
     tv = (1:nTimePts).';                    % fallback: sample index
+end
+end
+
+
+function m = local_measure(tf)
+% Variant of the connectivity measure within its Brainstorm method, read
+% from the options saved in the result file (Options field):
+%   cohere, henv        -> Options.CohMeasure ("mscohere", "icohere2019", "penv", ...)
+%   corr                -> "corr" (mean removed) or "scalarprod"
+%   plv, ciplv, wpli    -> the method itself
+%   pte                 -> "dpte" (normalized) or "pte"
+%   granger, spgranger  -> Options.GrangerMethod ("bst" or "mvgc")
+% Returns "" for other methods or when the option is missing.
+m = "";
+if ~isfield(tf, 'Method') || isempty(tf.Method) || ~isfield(tf, 'Options') || ~isstruct(tf.Options)
+    return;
+end
+o = tf.Options;
+method = string(tf.Method);
+switch method
+    case {"cohere", "henv"}
+        if isfield(o, 'CohMeasure') && ~isempty(o.CohMeasure)
+            m = string(o.CohMeasure);
+        end
+    case "corr"
+        if isfield(o, 'RemoveMean') && o.RemoveMean
+            m = "corr";
+        elseif isfield(o, 'RemoveMean')
+            m = "scalarprod";
+        end
+    case {"plv", "ciplv", "wpli"}
+        m = method;
+    case "pte"
+        if isfield(o, 'isNormalized') && o.isNormalized
+            m = "dpte";
+        elseif isfield(o, 'isNormalized')
+            m = "pte";
+        end
+    case {"granger", "spgranger"}
+        if isfield(o, 'GrangerMethod') && ~isempty(o.GrangerMethod)
+            m = string(o.GrangerMethod);
+        end
+    otherwise
+        m = "";
 end
 end
