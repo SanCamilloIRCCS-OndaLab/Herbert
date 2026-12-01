@@ -122,7 +122,7 @@ end
 if isempty(iProtocol)
     error('HRB:ProtocolNotFound', 'Protocol ''%s'' not found.', protocolName);
 end
-bst_set('iProtocol', iProtocol);
+gui_brainstorm('SetCurrentProtocol', iProtocol);   % also loads the protocol if it is not in memory
 
 % Process each subject
 nSubj = numel(subjectList);
