@@ -36,7 +36,7 @@ function EEG = HRB_bst_noisecov(InputData, opt)
 %   NoiseCovSensorTypes (string): Sensor types. Default: "EEG".
 %
 %   ProtocolName (string): Brainstorm protocol name. Default: "HRB_Protocol".
-%   BrainstormDbDir (string): Path to BST DB. Default: '<pwd>/brainstorm_db'.
+%   BrainstormDbDir (string): Path to BST DB. Default: '<HERBERT root>/brainstorm_db'(general.bst.BrainstormDbDir)
 %
 % Outputs:
 %   EEG: EEGLAB struct (pass-through, with covariance metadata added):

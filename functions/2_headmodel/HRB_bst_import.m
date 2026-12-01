@@ -31,7 +31,7 @@ function [EEG] = HRB_bst_import(InputData, opt)
 %   UseDefaultAnat (logical): Use ICBM152 template anatomy. Default: true.
 %
 %   BrainstormDbDir (string): Path to the persistent Brainstorm database.
-%                             Default: '<pwd>/brainstorm_db'.
+%                             Default: "" = <HERBERT root>/brainstorm_db (general.bst.BrainstormDbDir)
 %
 %   OutputFolder (string): Folder for temporary files and .set output.
 %

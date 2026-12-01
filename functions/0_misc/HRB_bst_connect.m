@@ -1,8 +1,11 @@
 function dbDir = HRB_bst_connect(dbDirCfg, protocolName, log, opt)
 % HRB_BST_CONNECT - Single entry point to Brainstorm for every HRB_bst_* module:
-%   1) resolve the DB folder (default <pwd>/brainstorm_db)
+%   1) resolve the DB folder (default: general.bst.BrainstormDbDir in
+%      HRB_defaultConfig, i.e. <HERBERT root>/brainstorm_db)
 %   2) start BST in SERVER mode if not running (headless; 'nogui' needs X11)
-%   3) switch DB if needed
+%   3) set the Brainstorm database folder if different: new protocols are
+%      created there, and Brainstorm keeps it as its current folder in later
+%      sessions. Existing protocols are found by name in any folder
 %   4) activate the protocol (create it only if CreateIfMissing=true)
 %
 % Usage:
@@ -11,7 +14,7 @@ function dbDir = HRB_bst_connect(dbDirCfg, protocolName, log, opt)
 %                           CreateIfMissing=true, UseDefaultAnat=config.UseDefaultAnat)
 %
 % Inputs:
-%   dbDirCfg     - [string] BST DB folder; "" = <pwd>/brainstorm_db
+%   dbDirCfg     - [string] BST DB folder; "" = general.bst.BrainstormDbDir
 %   protocolName - [string] protocol to activate
 %   log          - logger object
 % Name-value:
@@ -35,7 +38,8 @@ end
 if strlength(dbDirCfg) > 0
     dbDir = char(dbDirCfg);
 else
-    dbDir = fullfile(pwd, 'brainstorm_db');
+    gcfg = HRB_loadConfig("general", "bst");
+    dbDir = char(gcfg.BrainstormDbDir);
 end
 if ~exist(dbDir, 'dir'), mkdir(dbDir); end
 log.info(sprintf("Brainstorm DB: %s", dbDir));

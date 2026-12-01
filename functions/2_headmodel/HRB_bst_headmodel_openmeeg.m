@@ -18,7 +18,7 @@ function EEG = HRB_bst_headmodel_openmeeg(InputData, opt)
 %   SourceSpace (string): "cortex" (default) | "volume"
 %   ChanLocs / ChanLocsTemplate / SelectTemplate
 %   ProtocolName (string): default "HRB_Protocol"
-%   BrainstormDbDir (string): default '<pwd>/brainstorm_db'
+%   BrainstormDbDir (string): Brainstorm database folder. Default: "" = <HERBERT root>/brainstorm_db (general.bst.BrainstormDbDir)
 %   Save / SaveName / OutputFolder, Log*
 %
 % Authors: Ettore Napoli, University of Bologna, 2026

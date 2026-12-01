@@ -32,6 +32,9 @@ nowstr = string(datetime("now", "Format", "yyyyMMdd_HHmmss"));
 general.save.OutputFolder = fullfile(getCodeFolder(), "output", nowstr);
 general.save.Resume = false; 
 
+% Brainstorm: database folder used by HRB_bst* steps with BrainstormDbDir = ""
+general.bst.BrainstormDbDir = fullfile(getCodeFolder(), "brainstorm_db");
+
 % Image
 general.image.SaveDotFile = true;
 general.image.ImageFormat = ["png","svg"];
