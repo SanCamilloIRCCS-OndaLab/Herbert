@@ -383,7 +383,7 @@ connectivity.bst_connectivity.ProtocolName  = "HRB_Protocol";
 connectivity.bst_connectivity.BrainstormDbDir = "";
  
 % Coherence params (omni + HRB_bst_connectivity_coh)
-connectivity.bst_connectivity.CohMetric = "mscohere"; % "mscohere"|"icoh"|"lcohere2019"
+connectivity.bst_connectivity.CohMetric = "mscohere"; % "mscohere"|"icohere2019"|"lcohere2019"
 connectivity.bst_connectivity.TFMethod  = "hilbert";  % "hilbert"|"morlet"|"stft"
 connectivity.bst_connectivity.TimeRes   = "full";     % "full"|"windowed"|"none"
  

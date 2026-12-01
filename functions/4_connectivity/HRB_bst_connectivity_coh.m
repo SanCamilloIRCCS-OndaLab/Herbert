@@ -1,10 +1,10 @@
 function EEG = HRB_bst_connectivity_coh(InputData, opt)
-% HRB_BST_CONNECTIVITY_COH - Compute coherence (mscohere/icoh/lcohere2019).
+% HRB_BST_CONNECTIVITY_COH - Compute coherence: magnitude-square (mscohere), imaginary (icohere2019), or lagged (lcohere2019)
 % See also: HRB_BST_CONNECTIVITY
 
 arguments(Input)
     InputData
-    opt.CohMetric string {mustBeMember(opt.CohMetric, ["mscohere","icoh","lcohere2019"])} 
+    opt.CohMetric string {mustBeMember(opt.CohMetric, ["mscohere","icohere2019","lcohere2019"])} 
     opt.TFMethod string {mustBeMember(opt.TFMethod, ["hilbert","morlet","stft"])} 
     opt.TimeRes string {mustBeMember(opt.TimeRes, ["full","windowed","none"])} 
     opt.Topology string {mustBeMember(opt.Topology, ["1xN","NxN"])} 
