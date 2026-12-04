@@ -79,7 +79,7 @@ preproc.filter.OutputFolder = "";
 % Line-noise rejection
 preproc.linenoise.Method               = "zapline";  % "zapline" | "notch"
 % Zapline-plus
-preproc.linenoise.ZapNoiseFreqs        = "line";     % "line" | "auto" | numeric (50 o [50 100])
+preproc.linenoise.ZapNoiseFreqs        = 50;     % "line" | "auto" | numeric (50 o [50 100])
 preproc.linenoise.ZapDetectorThreshold = 4;          % coarseFreqDetectPowerDiff
 preproc.linenoise.ZapChunkLength       = 0;          % 0 = adaptive
 preproc.linenoise.ZapAdaptiveNRemove   = true;

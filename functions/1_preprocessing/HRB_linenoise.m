@@ -12,7 +12,10 @@ function [EEG] = HRB_linenoise(EEG, opt)
 %   Method (string): "zapline" or "notch"
 %
 %   -- Zapline-Plus Options --
-%   ZapNoiseFreqs : "line" (50/60Hz), "auto" (search 17-99Hz), or numeric array (e.g. 50)
+%   ZapNoiseFreqs : numeric array of noise frequencies in Hz (default 50; e.g. 60 or [50 100]),
+%                   "line" (automatic choice between 50 and 60 Hz) or "auto" (search 17-99 Hz).
+%                   With "line", ZapLine-plus (releases up to 1.2.1) can stop with an index
+%                   error while searching for the line frequency: prefer a numeric value.
 %   ZapDetectorThreshold (double): Auto noise detector threshold (default 4)
 %   ZapChunkLength (double): Length of chunks in seconds. 0 = automatic detection (default 0)
 %   ZapAdaptiveNRemove (logical): Automatic adaptation of number of removed components (default true)
@@ -104,6 +107,9 @@ if config.Method == "zapline"
         parsedNoiseFreqs = []; % Auto search
     else
         parsedNoiseFreqs = char(nf); % line
+        log.warning("ZapNoiseFreqs = ""line"": ZapLine-plus (releases up to 1.2.1) can stop with " + ...
+            """Index exceeds the number of array elements"" when searching for the line " + ...
+            "frequency. Set ZapNoiseFreqs to 50 or 60 to avoid it.");
     end
 
 
