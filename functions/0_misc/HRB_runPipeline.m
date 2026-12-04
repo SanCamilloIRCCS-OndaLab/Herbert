@@ -7,7 +7,11 @@
 %
 % Inputs:
 %    data         = [struct] EEGLAB dataset (EEG.subject is the subject ID)
-%    pipelineFile = [string, Repeating] pipeline file(s), .json or .yaml (merged)
+%    pipelineFile = [string, Repeating] pipeline file(s), .json or .yaml. With
+%                   several files, steps run in the order of the files and, within
+%                   a file, in their order in the file; step names must be unique
+%                   across files (error HRB:DuplicateStep). A launch-time warning
+%                   lists step numbers (step<N>...) that decrease along this order.
 %
 % Name-value:
 %    OutputFolder = [string] run root (default: general.save.OutputFolder)
@@ -67,10 +71,30 @@ for n_pipeline = 1:length(pipelineFile)
     log.info("\n"+jsonencode(pipeline, "PrettyPrint", true));
     allPipelines{n_pipeline} = pipeline;
 end
+
+% Step names must be unique across pipeline files: two steps with the same
+% name would be merged field by field, dropping parameters of the later file
+nameLists = cellfun(@(p) string(fieldnames(p)), allPipelines, 'UniformOutput', false);
+fileLists = cellfun(@(n, f) repmat(string(f), numel(n), 1), nameLists, pipelineFile, 'UniformOutput', false);
+stepNames = vertcat(nameLists{:});
+stepFiles = vertcat(fileLists{:});
+[uNames, ~, iName] = unique(stepNames, 'stable');
+dupNames = uNames(accumarray(iName, 1) > 1);
+if ~isempty(dupNames)
+    dupDetail = strings(numel(dupNames), 1);
+    for iD = 1:numel(dupNames)
+        dupDetail(iD) = dupNames(iD) + " (" + strjoin(stepFiles(stepNames == dupNames(iD)), ", ") + ")";
+    end
+    errmsg = sprintf(['Pipeline error - Step names must be unique across pipeline files; ' ...
+        'repeated: %s. Rename the step or keep all its parameters in one file.'], strjoin(dupDetail, "; "));
+    log.error(errmsg);
+    error("HRB:DuplicateStep", "%s", errmsg);
+end
+
 log.info("Merging all pipelines")
 pipeline = mergeStruct(allPipelines{:},"addMissingFields",true);
-% Reorder fields
-%     pipeline = orderfields(pipeline);
+% Steps run in the order of the files, then in their order within each
+% file: no reordering by step name
 log.info("Final merged pipeline is:")
 log.info("\n"+jsonencode(pipeline, "PrettyPrint", true));
 
@@ -101,6 +125,22 @@ for iS = 1:numel(steps)
                 'reduction; connectivity on full source results can allocate ~100 GB and OOM.'], steps{iS}));
         end
     end
+end
+
+% Launch-time warning: step numbers (step<N>...) that decrease along the
+% execution order, e.g. pipeline files passed in the wrong order
+stepNum = regexp(steps, '^[Ss]tep(\d+)', 'tokens', 'once');
+hasNum  = ~cellfun(@isempty, stepNum);
+numSeq  = cellfun(@(t) str2double(t{1}), stepNum(hasNum));
+numStep = steps(hasNum);
+iDown   = find(diff(numSeq) < 0);
+if ~isempty(iDown)
+    downPairs = strings(1, numel(iDown));
+    for iDw = 1:numel(iDown)
+        downPairs(iDw) = numStep{iDown(iDw)} + " -> " + numStep{iDown(iDw) + 1};
+    end
+    log.warning(sprintf(['Step numbers decrease along the execution order (%s). Steps run ' ...
+        'in the order of the pipeline files, then in their order within each file.'], strjoin(downPairs, ", ")));
 end
 
 data = {data};
