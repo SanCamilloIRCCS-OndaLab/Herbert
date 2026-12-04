@@ -24,6 +24,9 @@ function [EEG] = HRB_subcomp(EEG, opt)
 %
 %   Save (logical): Whether to save the pruned dataset
 %
+%   The indices of the removed components (empty if none) are recorded in
+%   EEG.etc.HRB.subcomp.removed.
+%
 % See also: EEGLAB, pop_subcomp
 %
 % Authors: Ettore Napoli, University of Bologna, 2026
@@ -131,6 +134,9 @@ function [EEG] = HRB_subcomp(EEG, opt)
        log.error(sprintf("Error during pop_subcomp execution: %s", ME.message));
        rethrow(ME);
    end
+
+   %% Provenance
+   EEG.etc.HRB.subcomp = struct('removed', comps_to_remove(:)');
 
    %% Save dataset
     if config.Save
