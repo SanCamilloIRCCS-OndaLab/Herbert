@@ -111,33 +111,60 @@ for i = 1:nR
         case {"ok","degenerate"}
             noteList = {};
 
-            % channels: ExcludedChannels at the chRej ancestor
+                        % provenance recorded in the terminal .set (degenerate universes
+            % have no terminal .set: the file fallbacks below apply)
+            term = local_read_set('');
+            if st == "ok"
+                term = local_read_set(fullfile(runRootc, char(string(P.path(i)))));
+            end
+
+            % channels: hard-bad channels (removed before the multiverse
+            % branches; terminal .set, else *HardBadChannels* up the tree or in
+            % <subject>/shared) followed by the branch ExcludedChannels file
+            hardNames = term.hardBad;
+            if ~term.hasHard
+                hardFile = local_find_up(leafNode, subjFolder, '*HardBadChannels*');
+                if isempty(hardFile)
+                    hardFile = local_find_file(fullfile(subjFolder, 'shared', 'preprocessing'), '*HardBadChannels*');
+                end
+                if ~isempty(hardFile)
+                    [~, hardNames] = local_count_csv_items(hardFile);
+                end
+            end
+            chNames  = string.empty(1, 0);
             chanFile = local_find_up(leafNode, subjFolder, '*ExcludedChannels*');
             if ~isempty(chanFile)
-                [n_channels_removed(i), chNames] = local_count_csv_items(chanFile);
-                removed_channels(i) = strjoin(chNames, ';');
+                [~, chNames] = local_count_csv_items(chanFile);
             else
-                n_channels_removed(i) = 0;
-                noteList{end+1} = 'ExcludedChannels not found'; %#ok<AGROW>
+                noteList{end+1} = 'ExcludedChannels not found';
             end
+            allChans = [hardNames, chNames];
+            n_channels_removed(i) = numel(allChans);
+            removed_channels(i)   = strjoin(allChans, ';');
 
-            % ICA comps: rejectedComps at the flag ancestor
-            compFile = local_find_up(leafNode, subjFolder, '*rejectedComps*');
-            if ~isempty(compFile)
-                [n_ica_removed(i), icIdx] = local_count_csv_items(compFile);
-                removed_comps(i) = strjoin(icIdx, ';');
+            % ICA components: terminal .set (recorded also when none is removed),
+            % else the rejectedComps file up the tree (written only when at
+            % least one component is removed)
+            if term.hasComps
+                icIdx = string(term.comps);
             else
-                n_ica_removed(i) = 0;
-                noteList{end+1} = 'rejectedComps not found'; %#ok<AGROW>
+                icIdx    = string.empty(1, 0);
+                compFile = local_find_up(leafNode, subjFolder, '*rejectedComps*');
+                if ~isempty(compFile)
+                    [~, icIdx] = local_count_csv_items(compFile);
+                else
+                    noteList{end+1} = 'rejectedComps not found';
+                end
             end
+            n_ica_removed(i) = numel(icIdx);
+            removed_comps(i) = strjoin(icIdx, ';');
 
-             % epochs retained and epochs before rejection: terminal .set
-            % (authoritative path from the spine; nBefore recorded by HRB_rejepochs).
-            % Fallback for the count before rejection: *_epoch.set up the tree.
-            nBefore = NaN;
+            % epochs retained and epochs before rejection: terminal .set
+            % (nBefore recorded by HRB_rejepochs); fallback for the count
+            % before rejection: *_epoch.set up the tree
+            nBefore = term.nBefore;
             if st == "ok"
-                setPath = string(P.path(i));
-                [n_epochs_retained(i), nBefore] = local_read_trials(fullfile(runRootc, char(setPath)));
+                n_epochs_retained(i) = term.trials;
                 if isnan(n_epochs_retained(i))
                     noteList{end+1} = 'terminal .set unreadable';
                 end
@@ -145,8 +172,8 @@ for i = 1:nR
                 n_epochs_retained(i) = 0;
             end
             if isnan(nBefore)
-                beforeSet = local_find_up(leafNode, subjFolder, '*_epoch.set');
-                nBefore   = local_read_trials(beforeSet);
+                beforeSet = local_read_set(local_find_up(leafNode, subjFolder, '*_epoch.set'));
+                nBefore   = beforeSet.trials;
             end
             n_epochs_before(i) = nBefore;
             if isnan(n_epochs_before(i))
@@ -206,22 +233,32 @@ while true
 end
 end
 
-function [n, nBefore] = local_read_trials(setFile)
-% EEG.trials and, when recorded by HRB_rejepochs, the number of epochs before
-% rejection (etc.HRB.rejepochs.nBefore), read via load('-mat') without .fdt data.
-n = NaN;
-nBefore = NaN;
+function s = local_read_set(setFile)
+% Number of trials and HERBERT provenance (EEG.etc.HRB) of a .set file, read
+% via load('-mat') without .fdt data: epochs before rejection (rejepochs),
+% hard-bad channels (hardBadChannels) and removed ICA components (subcomp).
+s = struct('trials', NaN, 'nBefore', NaN, 'hasHard', false, ...
+    'hardBad', string.empty(1, 0), 'hasComps', false, 'comps', []);
 if isempty(setFile) || ~isfile(setFile), return; end
 try
     tmp = load('-mat', setFile);
     if isfield(tmp, 'EEG'), tmp = tmp.EEG; end
-    if isfield(tmp, 'trials'), n = tmp.trials; end
-    if isfield(tmp, 'etc') && isfield(tmp.etc, 'HRB') && isfield(tmp.etc.HRB, 'rejepochs') ...
-            && isfield(tmp.etc.HRB.rejepochs, 'nBefore')
-        nBefore = tmp.etc.HRB.rejepochs.nBefore;
+    if isfield(tmp, 'trials'), s.trials = tmp.trials; end
+    if ~isfield(tmp, 'etc') || ~isstruct(tmp.etc) || ~isfield(tmp.etc, 'HRB'), return; end
+    H = tmp.etc.HRB;
+    if isfield(H, 'rejepochs') && isfield(H.rejepochs, 'nBefore')
+        s.nBefore = H.rejepochs.nBefore;
+    end
+    if isfield(H, 'hardBadChannels') && isfield(H.hardBadChannels, 'removed')
+        s.hasHard = true;
+        s.hardBad = reshape(string(H.hardBadChannels.removed), 1, []);
+    end
+    if isfield(H, 'subcomp') && isfield(H.subcomp, 'removed')
+        s.hasComps = true;
+        s.comps = reshape(H.subcomp.removed, 1, []);
     end
 catch
-    % leave NaN
+    % leave the defaults
 end
 end
 
