@@ -131,22 +131,26 @@ for i = 1:nR
                 noteList{end+1} = 'rejectedComps not found'; %#ok<AGROW>
             end
 
-            % epochs before rejection: *_epoch.set at the flag ancestor
-            beforeSet = local_find_up(leafNode, subjFolder, '*_epoch.set');
-            n_epochs_before(i) = local_read_trials(beforeSet);
-            if isnan(n_epochs_before(i))
-                noteList{end+1} = 'pre-rejection epoch.set not found/unreadable'; %#ok<AGROW>
-            end
-
-            % epochs retained: terminal .set (authoritative path from the spine)
+             % epochs retained and epochs before rejection: terminal .set
+            % (authoritative path from the spine; nBefore recorded by HRB_rejepochs).
+            % Fallback for the count before rejection: *_epoch.set up the tree.
+            nBefore = NaN;
             if st == "ok"
                 setPath = string(P.path(i));
-                n_epochs_retained(i) = local_read_trials(fullfile(runRootc, char(setPath)));
+                [n_epochs_retained(i), nBefore] = local_read_trials(fullfile(runRootc, char(setPath)));
                 if isnan(n_epochs_retained(i))
-                    noteList{end+1} = 'terminal .set unreadable'; %#ok<AGROW>
+                    noteList{end+1} = 'terminal .set unreadable';
                 end
             else   % degenerate: no terminal .set because all epochs were rejected
                 n_epochs_retained(i) = 0;
+            end
+            if isnan(nBefore)
+                beforeSet = local_find_up(leafNode, subjFolder, '*_epoch.set');
+                nBefore   = local_read_trials(beforeSet);
+            end
+            n_epochs_before(i) = nBefore;
+            if isnan(n_epochs_before(i))
+                noteList{end+1} = 'epochs before rejection not found';
             end
 
             n_epochs_rejected(i) = n_epochs_before(i) - n_epochs_retained(i);  % NaN-propagating
@@ -187,10 +191,11 @@ end
 %% ===== Helpers =====
 
 function f = local_find_up(leafNode, subjFolder, pattern)
-% First <ancestor>/preprocessing/<pattern>, walking up from the leaf's PARENT
-% to subjFolder inclusive. Nearest ancestor wins (flag before chRej before line).
+% First <folder>/preprocessing/<pattern>, walking up from the leaf itself to
+% subjFolder inclusive. Nearest folder wins. Steps after the last multiverse
+% axis save into the leaf, so the leaf is searched first.
 f   = '';
-cur = fileparts(leafNode);          % leaf's parent = flag ancestor
+cur = leafNode;
 while true
     hit = local_find_file(fullfile(cur, 'preprocessing'), pattern);
     if ~isempty(hit), f = hit; return; end
@@ -201,16 +206,19 @@ while true
 end
 end
 
-function n = local_read_trials(setFile)
-% EEG.trials from a .set header via load('-mat') — does NOT touch .fdt data.
+function [n, nBefore] = local_read_trials(setFile)
+% EEG.trials and, when recorded by HRB_rejepochs, the number of epochs before
+% rejection (etc.HRB.rejepochs.nBefore), read via load('-mat') without .fdt data.
 n = NaN;
+nBefore = NaN;
 if isempty(setFile) || ~isfile(setFile), return; end
 try
     tmp = load('-mat', setFile);
-    if isfield(tmp, 'trials')
-        n = tmp.trials;
-    elseif isfield(tmp, 'EEG') && isfield(tmp.EEG, 'trials')
-        n = tmp.EEG.trials;
+    if isfield(tmp, 'EEG'), tmp = tmp.EEG; end
+    if isfield(tmp, 'trials'), n = tmp.trials; end
+    if isfield(tmp, 'etc') && isfield(tmp.etc, 'HRB') && isfield(tmp.etc.HRB, 'rejepochs') ...
+            && isfield(tmp.etc.HRB.rejepochs, 'nBefore')
+        nBefore = tmp.etc.HRB.rejepochs.nBefore;
     end
 catch
     % leave NaN
